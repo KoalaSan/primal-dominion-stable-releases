@@ -1,0 +1,22 @@
+name: Distribute signed APK 0.11.13
+on:
+  push:
+    branches: ['release/icons-v0.11.13']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          cd distribution/0.11.13
+          sha256sum -c SHA256SUMS.txt
+          test "$(gh release view --json tagName --jq .tagName)" = v0.11.12
+          gh release create v0.11.13 PrimalDominion-0.11.13.apk update.json update.sig SHA256SUMS.txt --target 22bf290b1a4a91b4bd5ed3783c0a1cd51df98f68 --title 'primal-dominion 0.11.13' --notes 'Nuevo icono adaptativo de estilo gótico y variante monocromática. Actualización para el paquete estable es.koalasan.primaldominion.'
+          gh release view v0.11.13 --json assets --jq '.assets[].digest' | grep -Fx 'sha256:00db1c65a984f16c2eddfe7198202478e602c765c6574250627d1275764b477e'
+        env:
+          GH_TOKEN: ${{ github.token }}
